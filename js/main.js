@@ -37,6 +37,11 @@
             if (ov) ov.hidden = true;
         }
 
+        // i18n helper: translate `key`, falling back to `fallback` (English)
+        // if the i18n layer isn't available for any reason.
+        const tr = (key, fallback) =>
+            (window.I18N && typeof window.I18N.t === "function") ? window.I18N.t(key) : fallback;
+
         if (typeof mapboxgl === "undefined") {
             console.error("Mapbox GL JS is undefined. Make sure its script is loaded.");
             hideOverlayHard();
@@ -95,8 +100,8 @@
         // -- Boot -------------------------------------------------------------
 
         const statDurationEl = $("statDuration");
-        if (statDurationEl) statDurationEl.textContent = "Loading...";
-        $("statStatus").textContent = "Loading route\u2026";
+        if (statDurationEl) statDurationEl.textContent = tr("hud.loadingShort", "Loading...");
+        $("statStatus").textContent = tr("hud.loadingRoute", "Loading route\u2026");
 
         setLoadingProgress(5);
 
@@ -536,7 +541,9 @@
             const btn = $("lockBtn");
             if (btn) {
                 btn.setAttribute("aria-pressed", String(isLocked));
-                btn.textContent = isLocked ? "\uD83D\uDD13 Unlock Camera" : "\uD83D\uDD12 Lock to Bunny";
+                btn.textContent = isLocked
+                    ? tr("btn.lock.unlock", "\uD83D\uDD13 Unlock Camera")
+                    : tr("btn.lock.lock", "\uD83D\uDD12 Lock to Bunny");
                 btn.title = isLocked ? "Unlock camera" : "Lock camera to Bunny";
             }
 
@@ -1162,7 +1169,9 @@
             const btn = $("tracking3dBtn");
             if (!btn) return;
             btn.setAttribute("aria-pressed", String(tracking3dEnabled));
-            btn.textContent = tracking3dEnabled ? "3D Tracking: On" : "3D Tracking: Off";
+            btn.textContent = tracking3dEnabled
+                ? tr("btn.tracking3d.on", "3D Tracking: On")
+                : tr("btn.tracking3d.off", "3D Tracking: Off");
         }
 
         const tracking3dBtn = $("tracking3dBtn");
@@ -1398,7 +1407,9 @@
             if (!mapStyleBtn) return;
             const isSatellite = currentStyle === "satellite";
             mapStyleBtn.setAttribute("aria-pressed", String(isSatellite));
-            mapStyleBtn.textContent = isSatellite ? "Map style: Satellite" : "Map style: Standard";
+            mapStyleBtn.textContent = isSatellite
+                ? tr("btn.mapStyle.satellite", "Map style: Satellite")
+                : tr("btn.mapStyle.standard", "Map style: Standard");
         }
 
         if (mapStyleBtn) {
@@ -1426,8 +1437,8 @@
             if (!btn) return;
             btn.setAttribute("aria-pressed", String(speedUnitMode === "mph"));
             btn.textContent = speedUnitMode === "mph"
-                ? "Distance converted in: MPH"
-                : "Distance converted in: KM/H";
+                ? tr("btn.speed.mph", "Distance converted in: MPH")
+                : tr("btn.speed.kmh", "Distance converted in: KM/H");
         }
 
         const travelSpeedTypeBtn = $("travelSpeedTypeBtn");
@@ -1446,7 +1457,9 @@
             const btn = $("streamerModeBtn");
             if (!btn) return;
             btn.setAttribute("aria-pressed", String(streamerModeEnabled));
-            btn.textContent = streamerModeEnabled ? "Streamer Mode: Enabled" : "Streamer Mode: Disabled";
+            btn.textContent = streamerModeEnabled
+                ? tr("btn.streamer.enabled", "Streamer Mode: Enabled")
+                : tr("btn.streamer.disabled", "Streamer Mode: Disabled");
         }
 
         const streamerModeBtn = $("streamerModeBtn");
@@ -1478,12 +1491,13 @@
             speed:   "toggleStatSpeed",
         };
 
+        // [i18n key, English fallback] per stat.
         const statLabels = {
-            eggs:    "Eggs Delivered",
-            carrots: "Carrots Eaten",
-            arrival: "Arrival Estimate",
-            last:    "Last Spotted",
-            speed:   "Traveling Speed",
+            eggs:    ["stat.eggs",    "Eggs Delivered"],
+            carrots: ["stat.carrots", "Carrots Eaten"],
+            arrival: ["stat.arrival", "Arrival Estimate"],
+            last:    ["stat.last",    "Last Spotted"],
+            speed:   ["stat.speed",   "Traveling Speed"],
         };
 
         function applyStatVisibility() {
@@ -1499,7 +1513,11 @@
                 if (!btn) continue;
                 const shown = statRowMap[name].get();
                 btn.setAttribute("aria-pressed", String(shown));
-                btn.textContent = `${statLabels[name]}: ${shown ? "Shown" : "Hidden"}`;
+                const [labelKey, labelFallback] = statLabels[name];
+                const stateText = shown
+                    ? tr("state.shown", "Shown")
+                    : tr("state.hidden", "Hidden");
+                btn.textContent = `${tr(labelKey, labelFallback)}: ${stateText}`;
             }
         }
 
@@ -1527,7 +1545,9 @@
             const btn = $("bunnyHopBtn");
             if (!btn) return;
             btn.setAttribute("aria-pressed", String(bunnyHopEnabled));
-            btn.textContent = bunnyHopEnabled ? "Bunny Hop Animation: On" : "Bunny Hop Animation: Off";
+            btn.textContent = bunnyHopEnabled
+                ? tr("btn.hop.on", "Bunny Hop Animation: On")
+                : tr("btn.hop.off", "Bunny Hop Animation: Off");
         }
 
         function applyBunnyHop(isTraveling) {
@@ -1639,7 +1659,9 @@
             const btn = $("travelTrailsBtn");
             if (!btn) return;
             btn.setAttribute("aria-pressed", String(travelTrailsEnabled));
-            btn.textContent = travelTrailsEnabled ? "Travel Trails: On" : "Travel Trails: Off";
+            btn.textContent = travelTrailsEnabled
+                ? tr("btn.trails.on", "Travel Trails: On")
+                : tr("btn.trails.off", "Travel Trails: Off");
         }
 
         const travelTrailsBtn = $("travelTrailsBtn");
@@ -1738,7 +1760,9 @@
             const btn = $("cityInfoToggleBtn");
             if (!btn) return;
             btn.setAttribute("aria-pressed", String(cityInfoUserVisible));
-            btn.textContent = cityInfoUserVisible ? "\uD83C\uDFD9\uFE0F Hide City Info" : "\uD83C\uDFD9\uFE0F Show City Info";
+            btn.textContent = cityInfoUserVisible
+                ? tr("btn.cityInfo.hide", "\uD83C\uDFD9\uFE0F Hide City Info")
+                : tr("btn.cityInfo.show", "\uD83C\uDFD9\uFE0F Show City Info");
             btn.title = cityInfoUserVisible ? "Hide city info panel" : "Show city info panel";
         }
 
@@ -1848,7 +1872,9 @@
             const btn = $("musicToggleBtn");
             if (btn) {
                 btn.setAttribute("aria-pressed", String(musicEnabled));
-                btn.textContent = musicEnabled ? "Music: On" : "Music: Off";
+                btn.textContent = musicEnabled
+                    ? tr("btn.music.on", "Music: On")
+                    : tr("btn.music.off", "Music: Off");
             }
 
             if (!bgAudio) { if (musicEnabled) initBgMusic(); return; }
@@ -1885,6 +1911,37 @@
 
         setMusicEnabled(musicEnabled);
         initBgMusic();
+
+        // -- Language changes -------------------------------------------------
+        // When the user picks a language in Settings, i18n.js translates all the
+        // static text and fires "i18n:changed". The dynamic button labels below
+        // are written by JS, so re-run their updaters to pick up the new language.
+        function refreshDynamicI18nLabels() {
+            updateTracking3dButton();
+            updateMapStyleButton();
+            updateSpeedUnitButton();
+            updateStreamerModeButton();
+            updateStatToggleButtons();
+            updateBunnyHopButton();
+            updateTravelTrailsButton();
+            updateCityInfoToggleBtn();
+
+            // Music + lock labels live inside stateful setters; update text only.
+            const musicBtn = $("musicToggleBtn");
+            if (musicBtn) {
+                musicBtn.textContent = musicEnabled
+                    ? tr("btn.music.on", "Music: On")
+                    : tr("btn.music.off", "Music: Off");
+            }
+            const lockBtnEl = $("lockBtn");
+            if (lockBtnEl) {
+                lockBtnEl.textContent = isLocked
+                    ? tr("btn.lock.unlock", "🔓 Unlock Camera")
+                    : tr("btn.lock.lock", "🔒 Lock to Bunny");
+            }
+        }
+
+        document.addEventListener("i18n:changed", refreshDynamicI18nLabels);
 
         // -- Tick loop --------------------------------------------------------
 

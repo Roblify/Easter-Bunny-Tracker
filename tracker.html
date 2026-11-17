@@ -42,7 +42,7 @@
   <div id="loadingOverlay" class="loading-overlay">
     <div class="loading-content">
       <img src="assets/img/Bunny.png" alt="" class="loading-bunny" />
-      <div class="loading-text">Loading tracker&hellip;</div>
+      <div class="loading-text" data-i18n="loading.text">Loading tracker&hellip;</div>
       <div class="loading-bar-track"><div id="loadingBarFill" class="loading-bar-fill"></div></div>
     </div>
   </div>
@@ -52,19 +52,19 @@
   <!-- Top Stats Bar -->
   <div id="hud" aria-live="polite">
     <div class="hud-title-row">
-      <div class="hud-title">Easter Bunny Tracker</div>
-      <button id="hudToggleBtn" class="hud-toggle" type="button" aria-label="Collapse stats" aria-expanded="true">▲</button>
+      <div class="hud-title" data-i18n="hud.title">Easter Bunny Tracker</div>
+      <button id="hudToggleBtn" class="hud-toggle" type="button" aria-label="Collapse stats" data-i18n-attr="aria-label:hud.collapse" aria-expanded="true">▲</button>
     </div>
     <div id="hudStats" class="hud-stats">
-    <div class="hud-row"><span>Status:</span><span id="statStatus">Loading…</span></div>
-    <div class="hud-row"><span>Arriving in:</span><span id="statEta">-</span></div>
-    <div class="hud-row"><span>Delivering for:</span><span id="statStopRemaining">-</span></div>
-    <div class="hud-row"><span>Easter Bunny will arrive at your location in about</span><span
+    <div class="hud-row"><span data-i18n="hud.status">Status:</span><span id="statStatus">Loading…</span></div>
+    <div class="hud-row"><span data-i18n="hud.arriving">Arriving in:</span><span id="statEta">-</span></div>
+    <div class="hud-row"><span data-i18n="hud.deliveringFor">Delivering for:</span><span id="statStopRemaining">-</span></div>
+    <div class="hud-row"><span data-i18n="hud.arriveAtLocation">Easter Bunny will arrive at your location in about</span><span
         id="statDuration">Loading...</span></div>
-    <div class="hud-row"><span>Last spotted:</span><span id="statLast">-</span></div>
-    <div class="hud-row"><span>Traveling speed:</span><span id="statSpeed">-</span></div>
-    <div class="hud-row"><span>Eggs delivered:</span><span id="statEggs">-</span></div>
-    <div class="hud-row"><span>Carrots eaten:</span><span id="statCarrots">-</span></div>
+    <div class="hud-row"><span data-i18n="hud.lastSpotted">Last spotted:</span><span id="statLast">-</span></div>
+    <div class="hud-row"><span data-i18n="hud.travelingSpeed">Traveling speed:</span><span id="statSpeed">-</span></div>
+    <div class="hud-row"><span data-i18n="hud.eggsDelivered">Eggs delivered:</span><span id="statEggs">-</span></div>
+    <div class="hud-row"><span data-i18n="hud.carrotsEaten">Carrots eaten:</span><span id="statCarrots">-</span></div>
     </div>
   </div>
 
@@ -99,6 +99,7 @@
   </script>
   <script src="js/secrets.js" defer></script>
   <script src="js/config.js" defer></script>
+  <script src="js/i18n.js" defer></script>
   <script src="js/serverTime.js" defer></script>
   <script src="js/utils.js" defer></script>
   <script src="js/data.js" defer></script>
@@ -118,37 +119,37 @@
 
     <div class="help-modal" role="document">
       <div class="help-header">
-        <div class="help-title">Easter Bunny Tracker - Help Section</div>
-        <button id="helpCloseBtn" class="help-close" type="button" aria-label="Close help">✕</button>
+        <div class="help-title" data-i18n="help.title">Easter Bunny Tracker - Help Section</div>
+        <button id="helpCloseBtn" class="help-close" type="button" aria-label="Close help" data-i18n-attr="aria-label:help.close">✕</button>
       </div>
 
       <div class="help-body">
         <!-- Left-side vertical tabs -->
         <nav class="help-tabs" aria-label="Help sections">
-          <button class="help-tab is-active" type="button" data-tab="about">About</button>
-          <button class="help-tab" type="button" data-tab="settings">Settings</button>
-          <button class="help-tab" type="button" data-tab="tos">Terms of Service</button>
-          <button class="help-tab" type="button" data-tab="privacy">Privacy Policy</button>
-          <button class="help-tab" type="button" data-tab="faq">FAQ</button>
-          <button class="help-tab" type="button" data-tab="donate">Donate</button>
-          <button class="help-tab" type="button" data-tab="contact">Contact</button>
+          <button class="help-tab is-active" type="button" data-tab="about" data-i18n="tab.about">About</button>
+          <button class="help-tab" type="button" data-tab="settings" data-i18n="tab.settings">Settings</button>
+          <button class="help-tab" type="button" data-tab="tos" data-i18n="tab.tos">Terms of Service</button>
+          <button class="help-tab" type="button" data-tab="privacy" data-i18n="tab.privacy">Privacy Policy</button>
+          <button class="help-tab" type="button" data-tab="faq" data-i18n="tab.faq">FAQ</button>
+          <button class="help-tab" type="button" data-tab="donate" data-i18n="tab.donate">Donate</button>
+          <button class="help-tab" type="button" data-tab="contact" data-i18n="tab.contact">Contact</button>
 
-          <div class="help-version">v2.0.1</div>
+          <div class="help-version">v2.1.0</div>
         </nav>
 
         <!-- Right-side content area -->
         <section class="help-content">
           <div class="help-pane is-active" data-pane="about">
-            <h4 class="help-pane-title">About</h4>
+            <h4 class="help-pane-title" data-i18n="tab.about">About</h4>
 
-            <p>
+            <p data-i18n="about.p1">
               The <strong>Easter Bunny Tracker</strong> is an interactive, real-time tracking experience that follows
               the Easter Bunny's journey as he prepares for and delivers Easter baskets around the world. Designed
               to be informative, fun, and easy to follow, the tracker provides live updates, location progress,
               and journey statistics during the Easter season.
             </p>
 
-            <p>
+            <p data-i18n="about.p2">
               Development of the Easter Bunny Tracker began in <strong>2025</strong>, with the goal of creating a
               modern,
               map-based tracker inspired by traditional holiday tracking experiences. After a year of development,
@@ -156,13 +157,13 @@
               Bunny tracking.
             </p>
 
-            <p>
+            <p data-i18n="about.p3">
               The tracker is built to balance realism with imagination, offering users a way to follow the Bunny's
               progress without revealing too much too early. Certain details are intentionally introduced over time
               to preserve the excitement and mystery of the journey.
             </p>
 
-            <p class="help-note">
+            <p class="help-note" data-i18n="about.note">
               The Easter Bunny Tracker is intended for entertainment and seasonal enjoyment and is updated annually
               to improve accuracy, performance, and presentation.
             </p>
@@ -175,21 +176,33 @@
             </div>
           </div>
           <div class="help-pane" data-pane="settings">
-            <h4 class="help-pane-title">Settings</h4>
-            <p class="help-note" style="margin-top:0;">All changes are saved automatically.</p>
+            <h4 class="help-pane-title" data-i18n="tab.settings">Settings</h4>
+            <p class="help-note" style="margin-top:0;" data-i18n="settings.autosave">All changes are saved automatically.</p>
+
+            <!-- ── LANGUAGE ─────────────────────────────────────────── -->
+            <h5 class="settings-section-title" data-i18n="settings.lang.title">🌐 Language</h5>
+
+            <p data-i18n="settings.lang.desc">Choose the language used for the tracker's text. Your choice is saved on this device.</p>
+
+            <select id="languageSelect" class="settings-select" aria-label="Language">
+              <!-- Options are populated by js/i18n.js -->
+              <option value="en">English</option>
+            </select>
+
+            <hr>
 
             <!-- ── MAP ──────────────────────────────────────────────── -->
-            <h5 class="settings-section-title">🗺️ Map</h5>
+            <h5 class="settings-section-title" data-i18n="settings.map.title">🗺️ Map</h5>
 
-            <p>Enable 3D Tracking to display the Easter Bunny as a 3D model on a 3D globe. When zoomed out far enough, the model automatically switches to the 2D sprite. Disabling 3D Tracking uses a flat 2D map with the classic Bunny image.</p>
+            <p data-i18n="settings.map.desc1">Enable 3D Tracking to display the Easter Bunny as a 3D model on a 3D globe. When zoomed out far enough, the model automatically switches to the 2D sprite. Disabling 3D Tracking uses a flat 2D map with the classic Bunny image.</p>
 
             <button id="tracking3dBtn" type="button" class="settings-button" aria-pressed="false">
               3D Tracking: Off
             </button>
 
-            <p class="help-note">When 3D Tracking is enabled, the globe is rendered in 3D. When disabled, the map is always flat 2D.</p>
+            <p class="help-note" data-i18n="settings.map.note">When 3D Tracking is enabled, the globe is rendered in 3D. When disabled, the map is always flat 2D.</p>
 
-            <p style="margin-top:14px;">Switch between the Standard and Satellite map style. | <strong>If Standard style does not load for you, then switch to Satellite style.</strong></p>
+            <p style="margin-top:14px;" data-i18n-html="settings.map.desc2html">Switch between the Standard and Satellite map style. | <strong>If Standard style does not load for you, then switch to Satellite style.</strong></p>
 
             <button id="mapStyleBtn" type="button" class="settings-button" aria-pressed="true">
               Map Style: Satellite
@@ -198,9 +211,9 @@
             <hr>
 
             <!-- ── AUDIO ─────────────────────────────────────────────── -->
-            <h5 class="settings-section-title">🎵 Audio</h5>
+            <h5 class="settings-section-title" data-i18n="settings.audio.title">🎵 Audio</h5>
 
-            <p>Toggle background music. Some browsers may require a page interaction before audio can start.</p>
+            <p data-i18n="settings.audio.desc">Toggle background music. Some browsers may require a page interaction before audio can start.</p>
 
             <button id="musicToggleBtn" type="button" class="settings-button" aria-pressed="true">
               Music: On
@@ -209,15 +222,15 @@
             <hr>
 
             <!-- ── HUD ───────────────────────────────────────────────── -->
-            <h5 class="settings-section-title">📊 HUD</h5>
+            <h5 class="settings-section-title" data-i18n="settings.hud.title">📊 HUD</h5>
 
-            <p>Choose whether travel speed is shown in miles per hour or kilometres per hour.</p>
+            <p data-i18n="settings.hud.speedDesc">Choose whether travel speed is shown in miles per hour or kilometres per hour.</p>
 
             <button id="travelSpeedTypeBtn" type="button" class="settings-button" aria-pressed="true">
               Speed Unit: MPH
             </button>
 
-            <p style="margin-top:14px;">
+            <p style="margin-top:14px;" data-i18n="settings.hud.streamerDesc">
               Streamer Mode hides the "Bunny arrives at your location in about…" estimate, preventing viewers of your
               broadcast from inferring your location.
             </p>
@@ -229,15 +242,15 @@
             <hr>
 
             <!-- ── TRACKING ──────────────────────────────────────────── -->
-            <h5 class="settings-section-title">📍 Tracking</h5>
+            <h5 class="settings-section-title" data-i18n="settings.tracking.title">📍 Tracking</h5>
 
-            <p>Toggle a hop animation on the Easter Bunny while traveling (2D only).</p>
+            <p data-i18n="settings.tracking.hopDesc">Toggle a hop animation on the Easter Bunny while traveling (2D only).</p>
 
             <button id="bunnyHopBtn" type="button" class="settings-button" aria-pressed="false">
               Bunny Hop Animation: Off
             </button>
 
-            <p style="margin-top:14px;">Show a trail line along the route between visited locations.</p>
+            <p style="margin-top:14px;" data-i18n="settings.tracking.trailsDesc">Show a trail line along the route between visited locations.</p>
 
             <button id="travelTrailsBtn" type="button" class="settings-button" aria-pressed="false">
               Travel Trails: Off
@@ -246,9 +259,9 @@
             <hr>
 
             <!-- ── STAT VISIBILITY ───────────────────────────────────── -->
-            <h5 class="settings-section-title">👁️ Stat Visibility</h5>
+            <h5 class="settings-section-title" data-i18n="settings.stats.title">👁️ Stat Visibility</h5>
 
-            <p>Choose which statistics are shown in the HUD panel.</p>
+            <p data-i18n="settings.stats.desc">Choose which statistics are shown in the HUD panel.</p>
 
             <div class="settings-toggles-grid">
               <button id="toggleStatEggs" type="button" class="settings-button" aria-pressed="true">
@@ -269,61 +282,61 @@
             </div>
           </div>
           <div class="help-pane" data-pane="tos">
-            <h4 class="help-pane-title">Terms of Service</h4>
+            <h4 class="help-pane-title" data-i18n="tab.tos">Terms of Service</h4>
 
-            <p>
+            <p data-i18n="tos.p1">
               Read the full Terms of Service on a separate page.
             </p>
 
             <p>
-              <a class="help-link" href="https://easterbunnytracker.org/terms" target="_blank" rel="noopener">
+              <a class="help-link" href="https://easterbunnytracker.org/terms" target="_blank" rel="noopener" data-i18n="tos.link">
                 Open Terms of Service →
               </a>
             </p>
 
-            <p class="help-note">
+            <p class="help-note" data-i18n="tos.note">
               By using this website, you agree to the Terms of Service.
             </p>
           </div>
           <div class="help-pane" data-pane="privacy">
-            <h4 class="help-pane-title">Privacy Policy</h4>
+            <h4 class="help-pane-title" data-i18n="tab.privacy">Privacy Policy</h4>
 
-            <p>
+            <p data-i18n="privacy.p1">
               The full Privacy Policy is available on a separate page.
             </p>
 
             <p>
-              <a class="help-link" href="https://easterbunnytracker.org/privacy" target="_blank" rel="noopener">
+              <a class="help-link" href="https://easterbunnytracker.org/privacy" target="_blank" rel="noopener" data-i18n="privacy.link">
                 Open Privacy Policy →
               </a>
             </p>
 
-            <p class="help-note">
+            <p class="help-note" data-i18n="privacy.note">
               This explains what information may be processed when you use the tracker.
             </p>
           </div>
           <div class="help-pane" data-pane="faq">
-            <h4 class="help-pane-title">FAQ</h4>
+            <h4 class="help-pane-title" data-i18n="tab.faq">FAQ</h4>
 
-            <p>
+            <p data-i18n="faq.p1">
               Have questions about the tracker? Browse the Frequently Asked Questions page for answers about how the
               tracker works, settings, streaming, privacy, and more.
             </p>
 
             <p>
-              <a class="help-link" href="https://easterbunnytracker.org/FAQ" target="_blank" rel="noopener">
+              <a class="help-link" href="https://easterbunnytracker.org/FAQ" target="_blank" rel="noopener" data-i18n="faq.link">
                 Open FAQ →
               </a>
             </p>
 
-            <p class="help-note">
+            <p class="help-note" data-i18n="faq.note">
               Covers topics including the Easter Bunny, using the tracker, streaming, technical questions, and privacy.
             </p>
           </div>
           <div class="help-pane" data-pane="donate">
-            <h4 class="help-pane-title">Donate</h4>
+            <h4 class="help-pane-title" data-i18n="tab.donate">Donate</h4>
 
-            <p>
+            <p data-i18n="donate.p1">
               Hey there. I am Roblify, the developer of the Easter Bunny Tracker website. This is a website I love and
               have passion for, as it makes Easter more fun for everyone with the ability to track the Easter Bunny as
               he is
@@ -332,7 +345,7 @@
               "Thank you"
               message to me personally, and your donation would make maintaining the website less of a financial
               burden,
-              more than you realize. 
+              more than you realize.
             </p>
 
             <!-- src is deferred: set from data-src the first time the Donate tab opens
@@ -340,25 +353,25 @@
                  loaded on every page view. -->
             <iframe id="kofiframe" data-src="https://ko-fi.com/roblify/?hidefeed=true&widget=true&embed=true" style="border:none;width:100%;" height="712" title="roblify" loading="lazy"></iframe>
 
-            <p class="help-note">
+            <p class="help-note" data-i18n="donate.note">
               Donations are optional and go directly to the developer.
             </p>
           </div>
           <div class="help-pane" data-pane="contact">
-            <h4 class="help-pane-title">Contact</h4>
+            <h4 class="help-pane-title" data-i18n="tab.contact">Contact</h4>
 
-            <p>
+            <p data-i18n="contact.p1">
               If you have any questions, concerns, or feedback regarding the Easter Bunny Tracker,
               you're welcome to reach out directly.
             </p>
 
             <p>
-              <a class="help-link" href="mailto:support@easterbunnytracker.org">
+              <a class="help-link" href="mailto:support@easterbunnytracker.org" data-i18n="contact.email">
                 Email: support@easterbunnytracker.org
               </a>
             </p>
 
-            <p class="help-note">
+            <p class="help-note" data-i18n="contact.note">
               Please allow some time for a response.
             </p>
           </div>
@@ -368,30 +381,30 @@
   </div>
 
   <div id="cityPanel" class="city-panel" hidden>
-    <div id="cityTitle" class="city-panel-title">Current city info</div>
+    <div id="cityTitle" class="city-panel-title" data-i18n="city.title">Current city info</div>
 
     <div class="city-panel-row">
-      <span>Time at city:</span>
+      <span data-i18n="city.time">Time at city:</span>
       <span id="cityLocalTime">-</span>
     </div>
     <div class="city-panel-row">
-      <span>More info:</span>
+      <span data-i18n="city.moreInfo">More info:</span>
       <span id="cityWeather">-</span>
     </div>
     <div class="city-panel-row">
-      <span>Traveling direction:</span>
+      <span data-i18n="city.direction">Traveling direction:</span>
       <span id="cityDirection">N/A</span>
     </div>
     <div class="city-panel-row">
-      <span>Population:</span>
+      <span data-i18n="city.population">Population:</span>
       <span id="cityPopulation">-</span>
     </div>
     <div class="city-panel-row">
-      <span>Elevation:</span>
+      <span data-i18n="city.elevation">Elevation:</span>
       <span id="cityElevation">-</span>
     </div>
     <hr>
-    <footer>Note: The information listed here may not always be accurate.</footer>
+    <footer data-i18n="city.note">Note: The information listed here may not always be accurate.</footer>
   </div>
 
   <!-- City info toggle - hidden during countdown, shown once journey begins -->

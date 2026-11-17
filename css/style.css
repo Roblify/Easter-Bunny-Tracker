@@ -705,6 +705,51 @@ body::before {
   color: var(--text-muted);
 }
 
+/* ── Settings language dropdown ─────────────────────────────────── */
+.settings-select {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+
+  padding: 9px 15px;
+  margin: 6px 0 11px;
+
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: var(--surface-2);
+  color: var(--text-primary);
+
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+
+  backdrop-filter: blur(10px);
+  transition:
+    background var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-mid) var(--ease-out);
+}
+
+.settings-select:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-mid);
+  box-shadow: 0 0 12px var(--glow);
+}
+
+.settings-select:focus-visible {
+  outline: none;
+  border-color: var(--accent-lilac);
+  box-shadow: 0 0 14px var(--glow);
+}
+
+/* Dropdown options render in the browser's native menu; keep them legible
+   against it regardless of the dark page theme. */
+.settings-select option {
+  color: #111;
+  background: #fff;
+}
+
 .settings-toggles-grid {
   display: flex;
   flex-wrap: wrap;

@@ -16,5 +16,5 @@
 
 "use strict";
 
-window.MAPBOX_TOKEN = "your_mapbox_token_here";
-window.IPINFO_TOKEN = "your_ipinfo_token_here";
+window.MAPBOX_TOKEN = "pk.eyJ1IjoidGhlcm9ibGlmeSIsImEiOiJjbWp0bzMyM2w0em52M2NxMmZhcGc3NnI2In0.gFxRxRimP3V-WhDvZyf-UA";
+window.IPINFO_TOKEN = "e79f246961b6e1";
