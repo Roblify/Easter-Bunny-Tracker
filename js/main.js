@@ -136,6 +136,18 @@
             (navigator.deviceMemory || 4) <= 4;
         const _pixelRatio = _lowPower ? 1 : Math.min(_dpr, MAX_PIXEL_RATIO);
 
+        // If the journey is already over, force the map to 2D before creating it
+        // (and before style.load can fire applyMapDimensionMode) — a saved
+        // "3D Tracking: On" setting otherwise seeds mapDimensionMode to "3d" in
+        // config.js and renders the globe for a static, completed journey.
+        {
+            const _finalStop = stops.find(s => Number(s.DR) === FINAL_DR) || stops[stops.length - 1];
+            const _finalArrival = Number(_finalStop && _finalStop.UnixArrivalArrival);
+            if (Number.isFinite(_finalArrival) && serverNowSec() >= _finalArrival) {
+                mapDimensionMode = "2d";
+            }
+        }
+
         const map = new mapboxgl.Map({
             container: "cesiumContainer",
             style: currentStyle === "satellite" ? SATELLITE_STYLE : STANDARD_STYLE,
@@ -340,6 +352,13 @@
 
         const takeoffStop = stops.find(s => Number(s.DR) === TAKEOFF_DR) || stops.find(s => Number(s.DR) >= TAKEOFF_DR);
         const TAKEOFF_ARRIVAL = takeoffStop ? Number(takeoffStop.UnixArrivalArrival) : null;
+
+        // True once the Easter Bunny has finished his journey. When complete the
+        // map stays 2D no matter the 3D-tracking setting (nothing is moving to
+        // frame in 3D, so the globe/chase-cam just gets in the way).
+        function isJourneyComplete() {
+            return Number.isFinite(FINAL_ARRIVAL) && serverNowSec() >= FINAL_ARRIVAL;
+        }
 
         // Decide who owns dismissing the loading overlay. During the active
         // delivery window with 3D enabled, the space-to-bunny intro
@@ -1193,6 +1212,9 @@
                         if (bunny3d) bunny3d.setEnabled(false);
                     }
                     dismissLoading();
+                } else if (isJourneyComplete()) {
+                    // Journey over — keep the map flat 2D regardless of the toggle.
+                    if (journey3dActivated) deactivate3dJourney();
                 } else if (journey3dActivated || (currentSegDR !== null && currentSegDR >= TAKEOFF_DR)) {
                     // Turning on mid-journey — activate 3D immediately
                     activate3dJourney();
