@@ -4,7 +4,7 @@ The official open-source codebase for **[easterbunnytracker.org](https://easterb
 
 > **2026** marks the first official year of live Easter Bunny tracking. Development began in 2025.
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://github.com/Roblify/Easter-Bunny-Tracker/blob/main/LICENSE)
 
 ---
 
