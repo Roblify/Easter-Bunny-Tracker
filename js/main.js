@@ -294,6 +294,28 @@
             } catch (e) {
                 console.warn("[map] Road layer hiding failed:", e);
             }
+
+            // -- Flatten 3D terrain relief ------------------------------------
+            // The locked follow camera centers on the bunny's ground point, and
+            // with terrain enabled Mapbox plants that center ON the terrain
+            // surface. Flying over mountains then lifts the whole view up and
+            // down — a constant jitter as the bunny passes each taller peak.
+            // Re-apply the style's terrain at TRACKING_3D_TERRAIN_EXAGGERATION
+            // (0 by default) so the globe stays smooth and he cruises at one
+            // level instead of climbing over the terrain beneath him.
+            try {
+                const styleTerrain =
+                    (map.getStyle && map.getStyle().terrain) ||
+                    (map.getTerrain && map.getTerrain());
+                if (styleTerrain && styleTerrain.source) {
+                    map.setTerrain({
+                        source: styleTerrain.source,
+                        exaggeration: TRACKING_3D_TERRAIN_EXAGGERATION
+                    });
+                }
+            } catch (e) {
+                console.warn("[map] Terrain flatten failed:", e);
+            }
         });
 
         // -- Map error recovery -----------------------------------------------
@@ -637,6 +659,18 @@
             bunnyMarker = new mapboxgl.Marker({ element: container, anchor: "bottom" })
                 .setLngLat([stop.Longitude, stop.Latitude])
                 .addTo(map);
+
+            // Mapbox fades DOM markers to a low "occluded" opacity (default 0.2)
+            // whenever it judges them hidden behind terrain or the globe horizon.
+            // The bunny rides at ground level with a terrain source attached, so
+            // that test flickers him down to 0.2 intermittently — even on the flat
+            // 2D map. Pin the occluded opacity to full so he never dims.
+            if (typeof bunnyMarker.setOccludedOpacity === "function") {
+                bunnyMarker.setOccludedOpacity(1);
+            } else if (typeof bunnyMarker.setOpacity === "function") {
+                // Older Mapbox: setOpacity(opacity, occludedOpacity)
+                try { bunnyMarker.setOpacity("1", "1"); } catch (e) { /* ignore */ }
+            }
         }
 
         // Position/animation/heading all delegate to the decoupled 3D renderer

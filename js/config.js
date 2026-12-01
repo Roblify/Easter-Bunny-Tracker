@@ -33,7 +33,7 @@ if (!MAPBOX_TOKEN) {
     console.error("[config] Missing MAPBOX_TOKEN. Copy js/secrets.example.js to js/secrets.js and add your tokens.");
 }
 
-const ROUTE_FILE = "data/route.json";
+const ROUTE_FILE = "data/route-testing.json";
 
 // Server-side timer API (returns a UTC timestamp - keeps all clients in sync)
 const TIMER_API_URL = "https://api.easterbunnytracker.org/time";
@@ -125,6 +125,15 @@ const TRACKING_3D_TOP_PADDING_FRAC = 0.10;
 // Fog removed entirely in 3D mode: no atmosphere/haze at all. The night-mode
 // dark sky comes from the globe's own space background beyond the horizon.
 const TRACKING_3D_FOG = null;
+
+// Exaggeration applied to the 3D DEM terrain. The locked follow camera plants
+// its center point ON the terrain surface, so any elevation under the flight
+// path lifts the whole view — as the bunny passes over mountains the camera
+// rises and falls, which reads as a constant up/down jitter while traveling.
+// Flattening the terrain (0) keeps the globe smooth so the bunny cruises at a
+// single level instead of climbing over every taller peak. Raise it (e.g. 1)
+// to bring the 3D mountain relief back at the cost of that jitter.
+const TRACKING_3D_TERRAIN_EXAGGERATION = 0;
 
 // Maximum device-pixel-ratio the map renders at on capable hardware.
 // 1.0 = soft on Retina/4K, 1.5 ~= 2.25x the pixels, 2.0 = 4x. Mobile and
