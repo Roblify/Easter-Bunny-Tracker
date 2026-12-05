@@ -62,6 +62,19 @@ function formatViewerEtaText(deltaSeconds) {
 
 function clamp01(x) { return Math.max(0, Math.min(1, x)); }
 function lerp(a, b, t) { return a + (b - a) * t; }
+
+// Deterministic "traveling speed" wobble, in ~[-3, 3] units. Driven by the
+// (server-synced) clock instead of Math.random, so every client and every open
+// tab shows the SAME fluctuation at the same instant — the position, ETA and
+// egg counts are already derived from this clock, so the speed now matches too.
+// Three incommensurate sines keep it from looking obviously periodic while
+// staying smooth and bounded (amplitudes 1.5 + 1.0 + 0.5 = 3.0).
+function travelSpeedJitter(nowSec) {
+    if (!Number.isFinite(nowSec)) return 0;
+    return 1.5 * Math.sin(nowSec * 0.73)
+         + 1.0 * Math.sin(nowSec * 1.27 + 1.3)
+         + 0.5 * Math.sin(nowSec * 0.31 + 2.6);
+}
 function wrapDeltaLon(deg) { return ((deg + 540) % 360) - 180; }
 function normalizeLon(lon) { return ((lon + 540) % 360) - 180; }
 

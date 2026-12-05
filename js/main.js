@@ -2007,8 +2007,9 @@
 
             const seg = findSegment(now, stops, TAKEOFF_ARRIVAL);
 
-            speedJitter += (Math.random() - 0.5) * 0.8;
-            speedJitter = Math.max(-3, Math.min(3, speedJitter));
+            // Deterministic, clock-driven so every client/tab shows the same
+            // fluctuation (see travelSpeedJitter in utils.js).
+            const speedJitter = travelSpeedJitter(now);
 
             // Update currentSegDR so getLockedZoom() always reflects the current phase
             currentSegDR =

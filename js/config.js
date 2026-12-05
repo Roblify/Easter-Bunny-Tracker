@@ -45,9 +45,6 @@ const TAKEOFF_DR = 76;
 const PRE_STATUS_MAX_DR = 75;
 const FINAL_DR = 1102;
 
-// Other tracker variables
-let speedJitter = 0;
-
 // Fraction of each city's egg/carrot delta credited while FLYING toward it
 // (deliveries over the countryside en route); the remainder accrues during
 // the stop itself. 0 = counts only rise at stops, 1 = only while traveling.
