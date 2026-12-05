@@ -64,7 +64,11 @@ const UNLOCKED_MAX_ZOOM = 16.0;
 // to it so the balloon keeps the same on-screen size at every latitude (in
 // Mercator a fixed-size object is ~1/cos(lat) bigger toward the poles, which
 // otherwise makes him tiny near the equator and huge near the poles).
-const TRACKING_3D_LOCKED_ZOOM = 11.4;
+// Lowered from 11.4 to 10.57 to lift the whole camera rig ~8 km higher
+// (camera ~18.2 km over a 16 km flight altitude, same ~2.25 km camera-to-
+// bunny gap as before) so he reads as flying high with much more of the earth
+// below him, while his ON-SCREEN size is unchanged — same gap, fixed FOV.
+const TRACKING_3D_LOCKED_ZOOM = 10.57;
 const TRACKING_3D_LOCKED_ZOOM_PRE = 6;
 // Where the camera locks vertically on the model, as a fraction of the model's
 // height above his feet. Low (~0.1) frames the BUNNY in the basket rather than
@@ -73,13 +77,14 @@ const TRACKING_3D_FRAME_HEIGHT_FRAC = 0.1;
 // While locked in 3D the user may scroll to zoom in/out on the bunny. Keep the
 // range tight so he stays framed (zoom out for context, in for a close-up) and
 // the rate gentle so a single wheel notch is a small, controllable step.
-// The MAX is a hard zoom-in floor: the camera enters (ends up inside) the model
-// around zoom ~11, so cap below that where the whole bunny still reads on screen.
-// These bound the BASE (equator) zoom the user can scroll to; the latitude
-// compensation above is applied on top. MAX stays below where the camera would
-// clip his feet / enter the model (~12.0 at the equator).
-const TRACKING_3D_USER_ZOOM_MIN = 10;
-const TRACKING_3D_USER_ZOOM_MAX = 11.7;
+// The MAX is a hard zoom-in floor: zooming in lowers the camera toward the
+// (now 16 km high) bunny, so cap it before the camera reaches his feet. These
+// bound the BASE (equator) zoom the user can scroll to; the latitude
+// compensation above is applied on top. Shifted down in step with LOCKED_ZOOM
+// so the scroll range keeps the same camera-to-bunny gaps as before the lift
+// (MAX ~0.35 km above his feet, MIN ~19 km of context above him).
+const TRACKING_3D_USER_ZOOM_MIN = 9.63;
+const TRACKING_3D_USER_ZOOM_MAX = 10.74;
 const TRACKING_3D_WHEEL_ZOOM_RATE = 0.002;   // zoom-levels per unit wheel delta
 
 // Tilt from straight-down. Higher = more toward the horizon, so more sky shows
@@ -94,7 +99,10 @@ const TRACKING_3D_PITCH = 72;
 const TRACKING_3D_ORBIT_PITCH_MIN = 25;
 const TRACKING_3D_ORBIT_PITCH_MAX = TRACKING_3D_PITCH;
 // (zoom/altitude tuned together so the larger balloon stays framed)
-const TRACKING_3D_BEARING_OFFSET = -20;
+// Camera bearing relative to the direction of travel. The camera sits opposite
+// its bearing, so it ends up at (OFFSET + 180)° from the bunny's forward: -160
+// puts it at +20° (front-right, looking back at him); -20 was +160° (back-right).
+const TRACKING_3D_BEARING_OFFSET = -160;
 const TRACKING_3D_MODEL_SCALE = 90;
 // Degrees to rotate the model so its front faces the direction of travel.
 // Tune per model (the balloon/bunny's native forward differs from the old one).
@@ -111,7 +119,7 @@ const TRACKING_3D_ZOOM_THRESHOLD = 7;
 // on departure. The model scale (4000) means the rendered bunny is huge in
 // world units, so the flight altitude needs to be kilometer-scale to read
 // as "airborne" at the locked zoom.
-const TRACKING_3D_FLIGHT_ALTITUDE = 8000;
+const TRACKING_3D_FLIGHT_ALTITUDE = 16000;
 
 // Fraction of the viewport height reserved above the bunny in 3D mode, so
 // the camera frames him in the lower third with the route ahead on screen
