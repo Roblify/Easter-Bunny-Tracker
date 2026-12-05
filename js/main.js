@@ -725,8 +725,31 @@
             img.src = "assets/img/Basket.png";
         })();
 
+        // Retrying the layer build is what makes baskets appear EVERY load. The
+        // Standard style loads via style imports, so map.isStyleLoaded() is often
+        // still false the moment "style.load" fires (and addImage/addLayer can
+        // throw then too). The old code gave up silently in that case, so baskets
+        // showed up only when the timing happened to line up. We now keep retrying
+        // on a timer — not map "idle", which may never fire while the follow camera
+        // animates during travel — until the layer is actually present.
+        let basketRetryTimer = null;
+        let basketRetryCount = 0;
+        const BASKET_MAX_RETRIES = 100;   // ~15s at 150ms; then give up quietly
+        function scheduleBasketRetry() {
+            if (basketRetryTimer !== null || basketRetryCount >= BASKET_MAX_RETRIES) return;
+            basketRetryCount++;
+            basketRetryTimer = setTimeout(() => {
+                basketRetryTimer = null;
+                ensureBasketLayer();
+            }, 150);
+        }
+
         function ensureBasketLayer() {
-            if (!basketIconData || !map.isStyleLoaded()) return;
+            // Icon not decoded yet — loadBasketIcon's onload will call us again.
+            if (!basketIconData) return;
+            // Style not ready yet — retry instead of giving up, or the baskets
+            // simply never appear for this page load.
+            if (!map.isStyleLoaded()) { scheduleBasketRetry(); return; }
             try {
                 if (!map.hasImage(BASKET_ICON)) {
                     map.addImage(BASKET_ICON, basketIconData, { pixelRatio: 2 });
@@ -764,8 +787,12 @@
                 }
                 flushBaskets(true);
             } catch (e) {
-                console.warn("[baskets] Layer setup failed:", e);
+                console.warn("[baskets] Layer setup failed; will retry:", e);
+                scheduleBasketRetry();
+                return;
             }
+            // Safety net: if anything above quietly no-op'd, keep trying.
+            if (!map.getLayer(BASKET_LAYER)) scheduleBasketRetry();
         }
 
         function addBasketForStop(stop) {
@@ -810,8 +837,9 @@
         map.on("mouseenter", BASKET_LAYER, () => { map.getCanvas().style.cursor = "pointer"; });
         map.on("mouseleave", BASKET_LAYER, () => { map.getCanvas().style.cursor = ""; });
 
-        // style.load wipes images, sources and layers — rebuild them.
-        map.on("style.load", ensureBasketLayer);
+        // style.load wipes images, sources and layers — rebuild them. Reset the
+        // retry budget so each (re)load gets a fresh set of attempts.
+        map.on("style.load", () => { basketRetryCount = 0; ensureBasketLayer(); });
         ensureBasketLayer();
 
         createBunnyMarker(firstStop);
@@ -1053,9 +1081,18 @@
             }
 
             if (cityWeatherEl) {
-                cityWeatherEl.innerHTML = s.WikipediaUrl
-                    ? `<a href="${s.WikipediaUrl}" target="_blank" rel="noopener noreferrer" style="color:inherit;">Wikipedia article \u2197</a>`
-                    : "No article available";
+                // Only rewrite when the link target actually changes. This runs
+                // every tick (~10 Hz); rebuilding the innerHTML each time was
+                // destroying and recreating the <a> faster than a click could
+                // complete (mousedown and mouseup landed on different elements),
+                // which made the Wikipedia link effectively unclickable.
+                const wikiKey = s.WikipediaUrl || "";
+                if (cityWeatherEl.dataset.wikiKey !== wikiKey) {
+                    cityWeatherEl.dataset.wikiKey = wikiKey;
+                    cityWeatherEl.innerHTML = s.WikipediaUrl
+                        ? `<a href="${s.WikipediaUrl}" target="_blank" rel="noopener noreferrer" style="color:inherit;">Wikipedia article \u2197</a>`
+                        : "No article available";
+                }
             }
         }
 
