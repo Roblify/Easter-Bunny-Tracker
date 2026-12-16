@@ -11,7 +11,6 @@ js/secrets.js
 
 # -- Dependencies & build output ----------------------------------------------
 node_modules/
-dist/
 *.log
 
 # -- Local tooling / editor config --------------------------------------------
