@@ -42,6 +42,18 @@
         const tr = (key, fallback) =>
             (window.I18N && typeof window.I18N.t === "function") ? window.I18N.t(key) : fallback;
 
+        // Same as tr(), but substitutes {placeholders} from `vars`, e.g.
+        // trf("status.delivering", "Delivering in {city}", { city: "Paris" }).
+        const trf = (key, fallback, vars) => {
+            let out = tr(key, fallback);
+            if (vars) {
+                for (const name in vars) {
+                    out = out.replace("{" + name + "}", vars[name]);
+                }
+            }
+            return out;
+        };
+
         if (typeof mapboxgl === "undefined") {
             console.error("Mapbox GL JS is undefined. Make sure its script is loaded.");
             hideOverlayHard();
@@ -912,7 +924,9 @@
         // -- HUD update functions ---------------------------------------------
 
         function setEtaLabel(isBefore77) {
-            if (statEtaLabelEl) statEtaLabelEl.textContent = isBefore77 ? "Countdown to takeoff:" : "Arriving in:";
+            if (statEtaLabelEl) statEtaLabelEl.textContent = isBefore77
+                ? tr("hud.countdownToTakeoff", "Countdown to takeoff:")
+                : tr("hud.arriving", "Arriving in:");
         }
 
         function setViewerEtaVisibility(show) {
@@ -2101,7 +2115,7 @@
                 currentSegDR = FINAL_DR;
 
                 updateHUD({
-                    status: "Easter Island, Chile - The Easter Bunny has completed his journey", lastText: "\u2014",
+                    status: tr("status.complete", "Easter Island, Chile - The Easter Bunny has completed his journey"), lastText: "\u2014",
                     etaSeconds: NaN, etaText: "", stopRemainingSeconds: NaN,
                     speedKmh: NaN, speedMph: NaN,
                     eggs: finalStop.EggsDelivered, carrots: finalStop.CarrotsEaten
@@ -2132,7 +2146,7 @@
                 set3dBunnyTraveling(false);
 
                 updateHUD({
-                    status: "Preparing for takeoff\u2026",
+                    status: tr("status.preparingTakeoff", "Preparing for takeoff\u2026"),
                     lastText: "N/A",
                     etaSeconds: etaForHUD(now, first.UnixArrivalArrival - now, TAKEOFF_ARRIVAL),
                     stopRemainingSeconds: NaN,
@@ -2172,7 +2186,7 @@
 
                     const nextA = next ? Number(next.UnixArrivalArrival) : NaN;
                     updateHUD({
-                        status: "Takeoff clearance granted \u2014 lifting off!",
+                        status: tr("status.liftoff", "Takeoff clearance granted \u2014 lifting off!"),
                         lastText: "N/A",
                         etaSeconds: Number.isFinite(nextA) ? nextA - now : NaN,
                         stopRemainingSeconds: NaN,
@@ -2202,7 +2216,7 @@
                 // Pre-takeoff preparation stop
                 if (preTakeoffStop) {
                     updateHUD({
-                        status: s.City || "Preparing\u2026",
+                        status: s.City || tr("status.preparing", "Preparing\u2026"),
                         lastText: "N/A",
                         etaSeconds: etaForHUD(now, NaN, TAKEOFF_ARRIVAL),
                         stopRemainingSeconds: NaN,
@@ -2239,9 +2253,9 @@
                 const startCarrots = lerp(prevCarrots, cityCarrots, TRAVEL_STATS_SHARE);
 
                 updateHUD({
-                    status: `Delivering in ${s.City}`,
+                    status: trf("status.delivering", "Delivering in {city}", { city: s.City }),
                     lastText: before77 ? "N/A" : (seg.i > 0 ? cityLabel(stops[seg.i - 1]) : "\u2014"),
-                    etaText: `Currently delivering eggs in ${s.City}`,
+                    etaText: trf("eta.delivering", "Currently delivering eggs in {city}", { city: s.City }),
                     etaSeconds: NaN,
                     stopRemainingSeconds: stopRemaining,
                     speedText: "N/A",
@@ -2283,7 +2297,9 @@
                 const preTakeoffTravel = Number.isFinite(toDr) && toDr < TAKEOFF_DR;
                 const showRegion = Number.isFinite(toDr) && toDr >= 76;
                 const destLabel = showRegion ? cityLabel(to) : cityOnly(to);
-                const statusText = preTakeoffTravel ? (to.City || "Preparing\u2026") : `Heading to: ${destLabel}`;
+                const statusText = preTakeoffTravel
+                    ? (to.City || tr("status.preparing", "Preparing\u2026"))
+                    : trf("status.heading", "Heading to: {dest}", { dest: destLabel });
 
                 const departT = from.UnixArrivalDeparture;
                 const arriveT = to.UnixArrivalArrival;
