@@ -33,7 +33,7 @@ if (!MAPBOX_TOKEN) {
     console.error("[config] Missing MAPBOX_TOKEN. Copy js/secrets.example.js to js/secrets.js and add your tokens.");
 }
 
-const ROUTE_FILE = "data/route.json";
+const ROUTE_FILE = "data/route-testing.json";
 
 // Server-side timer API (returns a UTC timestamp - keeps all clients in sync)
 const TIMER_API_URL = "https://api.easterbunnytracker.org/time";
@@ -123,13 +123,32 @@ const TRACKING_3D_FLIGHT_ALTITUDE = 16000;
 // (and clear of the HUD) instead of dead-center.
 const TRACKING_3D_TOP_PADDING_FRAC = 0.10;
 
-// Atmosphere for the 3D globe.
+// Atmosphere for the 3D globe — tuned to a realistic starry night sky.
 //   Set to null   -> no fog at all (terrain ends in a hard cutoff against space)
 //   Set to {}     -> Mapbox's DEFAULT fog. Do NOT use: its color is #ffffff,
 //                    which is the white haze that used to sit on the horizon.
-// Fog removed entirely in 3D mode: no atmosphere/haze at all. The night-mode
-// dark sky comes from the globe's own space background beyond the horizon.
-const TRACKING_3D_FOG = null;
+//
+// The sky above the horizon (and the space beyond the globe) is painted by
+// these fog properties, so we use them to turn the old black void into a dark
+// night sky dusted with stars — no white haze.
+//   - "color" / "high-color": the horizon + upper-atmosphere tint. Kept a very
+//     dark night-blue so there is no bright haze band on the terrain edge.
+//   - "space-color": the sky/space fill behind everything — near-black navy.
+//   - "star-intensity": Mapbox's procedural star field (small white points, not
+//     cartoon stars). Its DEFAULT fades to 0 by zoom ~6, which is why the close
+//     follow view showed none; a flat constant keeps the stars visible at the
+//     locked follow zoom (~9.6–10.7).
+//   - "horizon-blend": a thin transition so the horizon stays crisp and dark
+//     instead of glowing.
+// Set TRACKING_3D_FOG to null to go back to the plain black void.
+const TRACKING_3D_FOG = {
+    "range": [0.8, 8],
+    "color": "rgba(9, 13, 32, 0.0)",
+    "high-color": "#0b1030",
+    "space-color": "#050812",
+    "star-intensity": 0.55,
+    "horizon-blend": 0.03
+};
 
 // Exaggeration applied to the 3D DEM terrain. The locked follow camera plants
 // its center point ON the terrain surface, so any elevation under the flight

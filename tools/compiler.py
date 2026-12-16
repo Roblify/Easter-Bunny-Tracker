@@ -238,8 +238,8 @@ def main() -> None:
     )
     ap.add_argument(
         "--test-base-date",
-        default="2026-12-15",
-        help="Test base date in YYYY-MM-DD (default: 2026-12-15)"
+        default="2026-12-16",
+        help="Test base date in YYYY-MM-DD (default: 2026-12-16)"
     )
     args = ap.parse_args()
 
@@ -248,7 +248,7 @@ def main() -> None:
         y, m, d = (int(x) for x in args.test_base_date.split("-"))
         test_base = date(y, m, d)
     except Exception as e:
-        raise ValueError("--test-base-date must be YYYY-MM-DD, e.g. 2026-12-15") from e
+        raise ValueError("--test-base-date must be YYYY-MM-DD, e.g. 2026-12-16") from e
 
     # Default data folder (project root)
     data_dir = Path("data")
