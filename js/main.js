@@ -923,7 +923,7 @@
             if (statStopRemainingRow) statStopRemainingRow.style.display = show ? "" : "none";
         }
 
-        function updateHUD({ status, lastText, etaSeconds, etaText, stopRemainingSeconds, speedKmh, speedMph, eggs, carrots }) {
+        function updateHUD({ status, lastText, etaSeconds, etaText, stopRemainingSeconds, speedKmh, speedMph, speedText, eggs, carrots }) {
             $("statStatus").textContent = status ?? "\u2014";
             $("statLast").textContent = lastText ?? "\u2014";
 
@@ -933,7 +933,9 @@
 
             $("statStopRemaining").textContent = formatDurationWords(stopRemainingSeconds);
 
-            if (Number.isFinite(speedKmh) && Number.isFinite(speedMph)) {
+            if (typeof speedText === "string") {
+                $("statSpeed").textContent = speedText;
+            } else if (Number.isFinite(speedKmh) && Number.isFinite(speedMph)) {
                 const km = Math.round(speedKmh);
                 const mph = Math.round(speedMph);
 
@@ -2215,17 +2217,12 @@
                     return;
                 }
 
-                // Active delivery stop -- calculate speed from previous leg and interpolate totals
+                // Active delivery stop -- speed is N/A while stationary; interpolate totals
                 const stopRemaining = s.UnixArrivalDeparture - now;
-                let speedKmh = NaN, speedMph = NaN;
                 let prevEggs = 0, prevCarrots = 0;
 
                 if (seg.i > 0) {
                     const prev = stops[seg.i - 1];
-                    const distKm = haversineKm(prev.Latitude, prev.Longitude, s.Latitude, s.Longitude);
-                    const travelSec = Math.max(1, s.UnixArrivalArrival - prev.UnixArrivalDeparture);
-                    speedKmh = (distKm / travelSec) * 3600;
-                    speedMph = speedKmh * 0.621371;
                     prevEggs = Number(prev.EggsDelivered) || 0;
                     prevCarrots = Number(prev.CarrotsEaten) || 0;
                 }
@@ -2247,8 +2244,7 @@
                     etaText: `Currently delivering eggs in ${s.City}`,
                     etaSeconds: NaN,
                     stopRemainingSeconds: stopRemaining,
-                    speedKmh: Number.isFinite(speedKmh) ? speedKmh + speedJitter : NaN,
-                    speedMph: Number.isFinite(speedMph) ? speedMph + speedJitter : NaN,
+                    speedText: "N/A",
                     eggs: lerp(startEggs, cityEggs, stopT),
                     carrots: lerp(startCarrots, cityCarrots, stopT)
                 });
