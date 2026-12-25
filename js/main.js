@@ -232,7 +232,15 @@
 
         let _fallbackLevel = 0; // 0 = none, 1 = tried custom satellite, 2 = tried stock satellite
 
+        // True once the current style has fully loaded. The error-driven fallback
+        // only fires while a style is still loading: a genuinely broken style
+        // (never finishes) reverts, but a transient tile/source error AFTER a
+        // style has rendered must NOT nuke the whole style and bounce the user
+        // back to satellite.
+        let _styleReady = false;
+
         function fallbackStyle(reason) {
+            _styleReady = false; // the replacement style has to prove itself too
             console.warn("[map] Style issue (" + reason + ") — attempting fallback. Level: " + _fallbackLevel);
 
             if (_fallbackLevel === 0) {
@@ -243,7 +251,11 @@
                 } else {
                     _fallbackLevel = 1;
                     currentStyle = "satellite";
-                    saveSettings({ mapStyle: "satellite" });
+                    // NOTE: deliberately do NOT persist mapStyle here. This is a
+                    // runtime rendering safety net, not a user choice — persisting
+                    // it would permanently overwrite the user's selected style on
+                    // a single transient failure, so the setting could never be
+                    // switched back to Standard.
                     if (typeof updateMapStyleButton === "function") updateMapStyleButton();
                     try { map.setStyle(SATELLITE_STYLE); return; } catch (e) {
                         console.warn("[map] Custom satellite fallback failed:", e);
@@ -264,6 +276,7 @@
         }
 
         map.on("style.load", () => {
+            _styleReady = true;
             applyMapDimensionMode();
 
             // setConfigProperty is only for Standard / Standard-Satellite component styles.
@@ -338,7 +351,10 @@
             const msg = err?.message || err?.url || (typeof err === "object" ? JSON.stringify(err) : String(err));
             console.warn("[map] Error event:", status ? `HTTP ${status} — ${msg}` : msg);
 
-            if (_fallbackLevel < 2) {
+            // Only fall back while the style is still loading. Once a style has
+            // rendered, a stray tile/source error is not a reason to tear the
+            // whole style down and revert to satellite.
+            if (!_styleReady && _fallbackLevel < 2) {
                 fallbackStyle(status ? `HTTP ${status}` : msg);
             }
         });
@@ -1531,6 +1547,7 @@
 
                 currentStyle = currentStyle === "standard" ? "satellite" : "standard";
                 _fallbackLevel = 0; // reset so fallback chain can re-trigger if needed
+                _styleReady = false; // the newly-selected style must load before it's "ready"
                 saveSettings({ mapStyle: currentStyle });
                 updateMapStyleButton();
 
