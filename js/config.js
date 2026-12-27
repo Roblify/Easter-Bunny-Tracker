@@ -65,7 +65,7 @@ const UNLOCKED_MAX_ZOOM = 16.0;
 // (camera ~18.2 km over a 16 km flight altitude, same ~2.25 km camera-to-
 // bunny gap as before) so he reads as flying high with much more of the earth
 // below him, while his ON-SCREEN size is unchanged — same gap, fixed FOV.
-const TRACKING_3D_LOCKED_ZOOM = 10.57;
+const TRACKING_3D_LOCKED_ZOOM = 10.35;
 const TRACKING_3D_LOCKED_ZOOM_PRE = 6;
 // Where the camera locks vertically on the model, as a fraction of the model's
 // height above his feet. Low (~0.1) frames the BUNNY in the basket rather than
@@ -97,9 +97,11 @@ const TRACKING_3D_ORBIT_PITCH_MIN = 25;
 const TRACKING_3D_ORBIT_PITCH_MAX = TRACKING_3D_PITCH;
 // (zoom/altitude tuned together so the larger balloon stays framed)
 // Camera bearing relative to the direction of travel. The camera sits opposite
-// its bearing, so it ends up at (OFFSET + 180)° from the bunny's forward: -160
-// puts it at +20° (front-right, looking back at him); -20 was +160° (back-right).
-const TRACKING_3D_BEARING_OFFSET = -160;
+// its bearing, so it ends up at (OFFSET + 180)° from the bunny's forward: -167
+// puts it at +13° (front-right, looking back at him); -20 was +160° (back-right).
+// Nudged from -160 (+20°) a touch toward dead-ahead so the default view sits a
+// little more to the viewer's right instead of off the bunny's front-right.
+const TRACKING_3D_BEARING_OFFSET = -167;
 const TRACKING_3D_MODEL_SCALE = 90;
 // Degrees to rotate the model so its front faces the direction of travel.
 // Tune per model (the balloon/bunny's native forward differs from the old one).

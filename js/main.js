@@ -1186,8 +1186,39 @@
             map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
         }
 
+        // Keep the 3D camera's scale independent of viewport HEIGHT. Mapbox
+        // derives cameraToCenterDistance from the vertical FOV and the viewport
+        // height, so a taller window (e.g. pressing F11 for fullscreen) pushes
+        // the camera back and shrinks the airborne bunny — the view "zooms out"
+        // even though the zoom level never changed, and "zooms in" again on exit.
+        // We cancel that by adjusting the FOV on resize so camera-to-center
+        // distance always matches the height 3D started at (ref3dViewportHeight):
+        // the adjusted zoom then looks identical in and out of fullscreen, and a
+        // bigger window simply reveals more of the scene at the same scale.
+        const DEFAULT_FOV_RAD = 0.6435011087932844;   // Mapbox default (~36.87°)
+        let ref3dViewportHeight = 0;
+
+        function apply3dFov() {
+            if (!(tracking3dEnabled && journey3dActivated)) return;
+            const t = map.transform;
+            const h = map.getContainer()?.clientHeight || 0;
+            if (!t || !h || !ref3dViewportHeight) return;
+            // tan(fov/2) scales with h / refHeight, so 0.5/tan(fov/2) * h — the
+            // camera-to-center distance — stays constant as the viewport resizes.
+            const tanHalf = Math.tan(DEFAULT_FOV_RAD / 2) * (h / ref3dViewportHeight);
+            const fovDeg = Math.max(15, Math.min(65, 2 * Math.atan(tanHalf) * 180 / Math.PI));
+            try {
+                t.fov = fovDeg;          // transform.fov is in degrees
+                map.triggerRepaint();
+            } catch (e) { /* internal FOV control unavailable — keep default */ }
+        }
+
+        function reset3dFov() {
+            try { map.transform.fov = DEFAULT_FOV_RAD * 180 / Math.PI; } catch (e) { /* ignore */ }
+        }
+
         map.on("resize", () => {
-            if (journey3dActivated) apply3dPadding();
+            if (journey3dActivated) { apply3dPadding(); apply3dFov(); }
         });
 
         // Transition into 3D mode with a space-to-bunny camera sweep.
@@ -1198,6 +1229,25 @@
             introAnimPlaying = true;
             mapDimensionMode = "3d";
             apply3dPadding();
+            // Capture the viewport height 3D starts at as the scale reference,
+            // then pin the camera-to-center distance to it (see apply3dFov) so
+            // toggling fullscreen later doesn't change the apparent zoom.
+            ref3dViewportHeight = map.getContainer()?.clientHeight || 0;
+            apply3dFov();
+
+            // Freeze all map interaction for the duration of the space-to-bunny
+            // sweep so a stray click, drag or scroll can't interrupt the easeTo
+            // and leave the camera stranded. The correct locked/unlocked state is
+            // restored via setLocked(isLocked) when the intro finishes. This runs
+            // regardless of lock state in case the user unlocked before takeoff.
+            map.dragPan.disable();
+            map.boxZoom.disable();
+            map.doubleClickZoom.disable();
+            map.dragRotate.disable();
+            map.scrollZoom.disable();
+            map.keyboard.disable();
+            map.touchZoomRotate.disable();
+            if (map.touchPitch) map.touchPitch.disable();
 
             setLoadingProgress(70);
 
@@ -1266,8 +1316,11 @@
 
                     setTimeout(() => {
                         introAnimPlaying = false;
-                        // Re-apply lock to enable 3D orbit controls
-                        if (isLocked) setLocked(true);
+                        // Restore the correct interaction state now the sweep is
+                        // done: locked re-enables the 3D orbit controls, unlocked
+                        // re-enables Mapbox's own pan/zoom/rotate handlers (which
+                        // the intro froze above).
+                        setLocked(isLocked);
                         startLagMonitorIfNeeded();
                     }, 4100);
                 }, 400);
@@ -1280,6 +1333,8 @@
             if (!journey3dActivated) return;
             journey3dActivated = false;
             userZoom3d = null;   // forget any scroll-zoom; next 3D run starts at the default
+            ref3dViewportHeight = 0;
+            reset3dFov();        // restore the default FOV for the flat 2D map
             mapDimensionMode = "2d";
             clear3dPadding();
             applyMapDimensionMode();
@@ -1334,7 +1389,12 @@
         // 100 ms. It also drives the locked camera. At stops the loop shuts
         // itself off entirely — tick() owns the (static) position there.
 
-        let followFrameMs = 33;    // camera/marker update cadence (~30 fps)
+        // 0 = update every animation frame, so the camera-follow (and thus the
+        // world scrolling under the locked bunny) runs at the display's native
+        // refresh rate instead of a fixed ~30 fps, which judders on 60/120 Hz
+        // screens. requestAnimationFrame already paces this to the display; the
+        // lag safeguard below raises it to ~15 fps on devices that can't keep up.
+        let followFrameMs = 0;     // camera/marker update cadence (every frame)
         let activeLeg = null;      // { from, to } while traveling, else null
         let motionRafId = null;
         let _lastMotionMs = 0;
@@ -1825,6 +1885,8 @@
             canvas.addEventListener("mousedown", (e) => {
                 if (e.button !== 0) return; // left button only
                 if (!isLocked || !tracking3dEnabled || !journey3dActivated) return;
+                // Don't let a click/drag hijack the space-to-bunny intro sweep.
+                if (introAnimPlaying) return;
                 orbitActive = true;
                 orbitLastX = e.clientX;
                 orbitLastY = e.clientY;
@@ -1861,6 +1923,8 @@
             // keeps him put — but re-framing covers any orbited angle too).
             canvas.addEventListener("wheel", (e) => {
                 if (!isLocked || !tracking3dEnabled || !journey3dActivated) return;
+                // Don't let a scroll hijack the space-to-bunny intro sweep.
+                if (introAnimPlaying) { e.preventDefault(); return; }
                 e.preventDefault();
                 // userZoom3d is a BASE (equator) zoom; the latitude compensation
                 // is applied in getLockedZoom(). Adjust and clamp the base, then
@@ -2366,6 +2430,30 @@
         tick();
         // Store the interval reference so it can be cleared later if needed
         const _tickInterval = setInterval(tick, 100);
+
+        // -- Background staleness guard ---------------------------------------
+        // When the tab sits hidden in the background for a long time, the browser
+        // throttles its timers and pauses requestAnimationFrame, so the clock
+        // sync, animations and 3D state drift and the tracker comes back laggy or
+        // visibly broken. Rather than try to nurse all of that back to life, just
+        // reload once when the user returns after a long absence so everything
+        // restarts fresh and in sync. Brief tab switches (under the threshold)
+        // are left untouched. Date.now() measures real elapsed wall-clock time,
+        // which is unaffected by the background timer throttling.
+        const BG_STALE_RELOAD_MS = 2 * 60 * 1000;    // hidden this long -> reload on return
+        let _hiddenSinceMs = 0;
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") {
+                _hiddenSinceMs = Date.now();
+            } else if (document.visibilityState === "visible") {
+                const awayMs = _hiddenSinceMs ? Date.now() - _hiddenSinceMs : 0;
+                _hiddenSinceMs = 0;
+                if (awayMs >= BG_STALE_RELOAD_MS) {
+                    console.info(`[tracker] Tab was hidden ${Math.round(awayMs / 1000)}s — reloading to refresh.`);
+                    location.reload();
+                }
+            }
+        });
 
         console.log(`Loaded route with ${stops.length} stops (Mapbox globe).`);
 

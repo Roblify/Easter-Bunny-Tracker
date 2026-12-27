@@ -35,7 +35,7 @@
  *      .setPosition(lon,lat) — world position (called every motion frame)
  *      .setHeading(deg)      — compass bearing, 0 = north, CW
  *      .setTraveling(bool)   — cross-fades walk/idle animations
- *      .setTargetFps(fps)    — cap for self-driven redraws (default 30)
+ *      .setTargetFps(fps)    — cap for self-driven redraws (default 60)
  *      .isLoaded() / .isVisible()
  *      .destroy()
  * ============================================================================= */
@@ -67,7 +67,16 @@ function createBunny3D(map, opts) {
     let destroyed = false;
 
     const lngLat = [0, 0];
+    // headingRad eases toward targetHeadingRad so a change in travel direction
+    // (e.g. leaving a city on a new bearing) reads as the bunny banking/turning
+    // over the first seconds of the leg instead of snapping instantly. The first
+    // heading we ever receive snaps, so he doesn't spin up on his first appearance.
     let headingRad = 0;
+    let targetHeadingRad = 0;
+    let headingInitialized = false;
+    // Exponential approach rate (per second) for turning; ~1 s to swing around,
+    // roughly matching the camera re-lock when a new travel segment begins.
+    const HEADING_TURN_RATE = 2.5;
     let traveling = false;
 
     // Current altitude (meters), eased toward flightAltitude while traveling
@@ -75,7 +84,7 @@ function createBunny3D(map, opts) {
     // fly, instead of permanently hovering mid-air.
     let altitude = 0;
 
-    let targetFrameMs = 1000 / 30;   // self-driven redraw cap (~30 fps)
+    let targetFrameMs = 1000 / 60;   // self-driven redraw cap (~60 fps)
     let lastDrawMs = 0;
     let rafId = null;
 
@@ -220,6 +229,19 @@ function createBunny3D(map, opts) {
             if (Math.abs(targetAlt - altitude) < 1) altitude = targetAlt;
         }
 
+        // Ease the facing toward the target bearing along the shortest arc so
+        // turns are smooth and never wind the long way around (frame-rate
+        // independent, same exponential approach as the altitude above).
+        if (headingRad !== targetHeadingRad) {
+            let diff = targetHeadingRad - headingRad;
+            diff = Math.atan2(Math.sin(diff), Math.cos(diff));   // wrap to [-PI, PI]
+            if (Math.abs(diff) < 1e-3) {
+                headingRad = targetHeadingRad;
+            } else {
+                headingRad += diff * (1 - Math.exp(-HEADING_TURN_RATE * delta));
+            }
+        }
+
         const merc = mapboxgl.MercatorCoordinate.fromLngLat(
             { lng: lngLat[0], lat: lngLat[1] }, bottomOffset + altitude
         );
@@ -334,7 +356,14 @@ function createBunny3D(map, opts) {
             // In Mapbox mercator: north = -Y, east = +X. The PI offset corrects
             // for the model's native forward, then subtract the bearing
             // (CW rotation viewed from above).
-            headingRad = Math.PI + headingOffsetRad - (bearingDegrees * Math.PI / 180);
+            const h = Math.PI + headingOffsetRad - (bearingDegrees * Math.PI / 180);
+            targetHeadingRad = h;
+            // Snap on the very first heading (initial placement / takeoff) so he
+            // doesn't visibly spin into his starting direction; ease after that.
+            if (!headingInitialized) {
+                headingInitialized = true;
+                headingRad = h;
+            }
         },
 
         setTraveling(v) {

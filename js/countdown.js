@@ -1,6 +1,6 @@
 (async () => {
   // March 27, 2027 @ 2:00 AM EDT
-  // EDT is UTC-4, so this is 2026-04-04T06:00:00Z
+  // EDT is UTC-4, so this is 2027-03-27T06:00:00Z
   const TARGET_UTC_MS = Date.UTC(2027, 2, 27, 6, 0, 0);
 
   const elD = document.getElementById("d");
