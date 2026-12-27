@@ -148,14 +148,27 @@
             (navigator.deviceMemory || 4) <= 4;
         const _pixelRatio = _lowPower ? 1 : Math.min(_dpr, MAX_PIXEL_RATIO);
 
-        // If the journey is already over, force the map to 2D before creating it
-        // (and before style.load can fire applyMapDimensionMode) — a saved
+        // Force the map to 2D before creating it (and before style.load can fire
+        // applyMapDimensionMode) whenever 3D shouldn't be showing yet — a saved
         // "3D Tracking: On" setting otherwise seeds mapDimensionMode to "3d" in
-        // config.js and renders the globe for a static, completed journey.
+        // config.js and renders the globe immediately on load.
+        //
+        // Two cases need this:
+        //   - Journey already over: the map stays 2D for a static, completed
+        //     journey (nothing to frame in 3D).
+        //   - Pre-journey (before takeoff): 3D only kicks in at takeoff via
+        //     activate3dJourney. Without this, a refresh while in 3D mode during
+        //     pre-journey would restore the globe instead of the flat 2D map the
+        //     live toggle keeps until takeoff.
         {
             const _finalStop = stops.find(s => Number(s.DR) === FINAL_DR) || stops[stops.length - 1];
             const _finalArrival = Number(_finalStop && _finalStop.UnixArrivalArrival);
-            if (Number.isFinite(_finalArrival) && serverNowSec() >= _finalArrival) {
+            const _takeoffStop = stops.find(s => Number(s.DR) === TAKEOFF_DR) || stops.find(s => Number(s.DR) >= TAKEOFF_DR);
+            const _takeoffArrival = Number(_takeoffStop && _takeoffStop.UnixArrivalArrival);
+            const _nowSec = serverNowSec();
+            const _journeyOver = Number.isFinite(_finalArrival) && _nowSec >= _finalArrival;
+            const _beforeTakeoff = Number.isFinite(_takeoffArrival) && _nowSec < _takeoffArrival;
+            if (_journeyOver || _beforeTakeoff) {
                 mapDimensionMode = "2d";
             }
         }
