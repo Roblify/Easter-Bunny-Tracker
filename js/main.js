@@ -212,7 +212,7 @@
 
         function applyMapDimensionMode() {
             try {
-                if (mapDimensionMode === "3d" && !_isIOS) {
+                if (mapDimensionMode === "3d") {
                     map.setProjection("globe");
                     // NOTE: setFog({}) does NOT disable fog — it applies
                     // Mapbox's DEFAULT fog, whose color is #ffffff. That was
@@ -293,12 +293,15 @@
             applyMapDimensionMode();
 
             // setConfigProperty is only for Standard / Standard-Satellite component styles.
-            // Skip entirely on stock styles and on iOS (where these calls can cause
-            // silent rendering failures on unsupported styles).
+            // Skip entirely on stock styles (where these calls can cause silent
+            // rendering failures on unsupported styles). Each call below is
+            // individually try/catch-wrapped, so it is safe to run on every device
+            // including iOS — needed there so the "dusk" preset paints the night
+            // sky instead of leaving the default daytime lighting.
             const isComponentStyle = currentStyle === "standard" ||
                 (currentStyle === "satellite" && SATELLITE_STYLE.includes("theroblify") && _fallbackLevel < 2);
 
-            if (isComponentStyle && !_isIOS) {
+            if (isComponentStyle) {
                 if (currentStyle === "standard") {
                     try { map.setConfigProperty("basemap", "lightPreset", "dusk"); } catch (e) {
                         console.warn("[map] setConfigProperty lightPreset failed:", e);
