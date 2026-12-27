@@ -33,7 +33,7 @@ if (!MAPBOX_TOKEN) {
     console.error("[config] Missing MAPBOX_TOKEN. Copy js/secrets.example.js to js/secrets.js and add your tokens.");
 }
 
-const ROUTE_FILE = "data/route-testing.json";
+const ROUTE_FILE = "data/route.json";
 
 // Server-side timer API (returns a UTC timestamp - keeps all clients in sync)
 const TIMER_API_URL = "https://api.easterbunnytracker.org/time";
