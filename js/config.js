@@ -182,22 +182,39 @@ const MUSIC_VOLUME = 0.2;
 
 const SETTINGS_STORAGE_KEY = "eb_tracker_settings_v1";
 
+// Authoritative in-memory copy of the settings. localStorage is only a mirror
+// of it. Every write merges into this cache and then persists the WHOLE cache,
+// so a transient localStorage read failure can never make a save drop the other
+// settings. That cascade was the cause of settings intermittently vanishing on
+// reload: saveSettings used to rebuild the blob from a fresh loadSettings()
+// read, and if that one read threw (storage hiccup, momentary exception, a
+// corrupt value) it returned {}, so the save wrote only the single changed key
+// and wiped everything else from storage.
+let _settingsCache = null;
+
 function loadSettings() {
+    // Seed the cache from storage once; after that it is the source of truth.
+    if (_settingsCache) return _settingsCache;
     try {
         const json = localStorage.getItem(SETTINGS_STORAGE_KEY);
-        if (!json) return {};
-        const parsed = JSON.parse(json);
-        return (parsed && typeof parsed === "object") ? parsed : {};
+        const parsed = json ? JSON.parse(json) : {};
+        _settingsCache = (parsed && typeof parsed === "object") ? parsed : {};
     } catch (e) {
         console.warn("Failed to load settings from localStorage:", e);
-        return {};
+        _settingsCache = {};
     }
+    return _settingsCache;
 }
 
 function saveSettings(partial) {
+    // Merge into the in-memory cache FIRST so the full set always survives in
+    // this session, then mirror it to localStorage. A write failure (private
+    // mode, quota, transient error) therefore can't corrupt the other settings:
+    // the session keeps the correct values and the next successful write
+    // persists the complete blob.
+    _settingsCache = { ...loadSettings(), ...partial };
     try {
-        const next = { ...loadSettings(), ...partial };
-        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(_settingsCache));
     } catch (e) {
         console.warn("Failed to save settings to localStorage:", e);
     }
