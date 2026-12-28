@@ -2456,7 +2456,7 @@
         // restarts fresh and in sync. Brief tab switches (under the threshold)
         // are left untouched. Date.now() measures real elapsed wall-clock time,
         // which is unaffected by the background timer throttling.
-        const BG_STALE_RELOAD_MS = 2 * 60 * 1000;    // hidden this long -> reload on return
+        const BG_STALE_RELOAD_MS = 90 * 1000;    // hidden this long (1 min 30 s) -> reload on return
         let _hiddenSinceMs = 0;
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "hidden") {
