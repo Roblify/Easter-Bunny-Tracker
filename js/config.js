@@ -65,7 +65,7 @@ const UNLOCKED_MAX_ZOOM = 16.0;
 // (camera ~18.2 km over a 16 km flight altitude, same ~2.25 km camera-to-
 // bunny gap as before) so he reads as flying high with much more of the earth
 // below him, while his ON-SCREEN size is unchanged — same gap, fixed FOV.
-const TRACKING_3D_LOCKED_ZOOM = 10.35;
+const TRACKING_3D_LOCKED_ZOOM = 10.5;   // nudged up from 10.35 so the default view sits a little closer to the bunny
 const TRACKING_3D_LOCKED_ZOOM_PRE = 6;
 // Where the camera locks vertically on the model, as a fraction of the model's
 // height above his feet. Low (~0.1) frames the BUNNY in the basket rather than

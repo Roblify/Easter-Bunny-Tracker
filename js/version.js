@@ -10,7 +10,7 @@
  *  Any element with the data-app-version attribute (or the legacy
  *  .help-version class) has its text replaced with this value.
  */
-const APP_VERSION = "v2.3.3";
+const APP_VERSION = "v2.3.4";
 
 (function stampAppVersion() {
     function apply() {
